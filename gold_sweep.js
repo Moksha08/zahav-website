@@ -7,11 +7,18 @@
      data-sweep-text copy of its own text, which gold_sweep.css paints.
    - Honours prefers-reduced-motion (the CSS skips the animation entirely).
    - Never touches gold_dust.js, the nav shim or the form handler.
+   - Waits for the markup: when the page is a React shell the headings do not
+     exist yet at DOMContentLoaded, so a single MutationObserver activates the
+     sweep as soon as they appear. Tagging is idempotent, so a later re-render
+     can never produce a second animation on the same element and only one
+     observer is ever created.
    ========================================================================== */
 (function () {
-  function init() {
-    if (document.documentElement.getAttribute('data-gold-sweep') === 'on') return;
+  var FLAG = 'data-gold-sweep';
+  var pending = null;          // debounce handle for the observer
+  var observer = null;         // the one and only observer
 
+  function collect() {
     var nodes = [];
 
     // 1. Logo / wordmark inside the sticky header
@@ -26,14 +33,44 @@
       nodes.push({ el: h, kind: 'inline' });
     }
 
+    return nodes;
+  }
+
+  function tag(nodes) {
+    var added = 0;
+
     for (var j = 0; j < nodes.length; j++) {
       var el = nodes[j].el;
-      if (el.classList.contains('z-gold-sweep')) continue;
+      if (el.classList.contains('z-gold-sweep')) continue;   // never twice
       el.setAttribute('data-sweep-text', el.textContent.trim());
       el.classList.add('z-gold-sweep', 'z-gold-sweep--' + nodes[j].kind);
+      added++;
     }
 
-    document.documentElement.setAttribute('data-gold-sweep', 'on');
+    return added;
+  }
+
+  function init() {
+    // Always sweep the nodes that exist right now. The classList check inside
+    // tag() is what prevents a second animation, so a re-render that swaps a
+    // heading out simply gets the fresh node tagged.
+    if (tag(collect()) > 0) {
+      document.documentElement.setAttribute(FLAG, 'on');
+    }
+
+    // Nothing to animate yet (React has not rendered): watch for it.
+    // A single observer, debounced, kept for the page lifetime so a re-render
+    // that swaps a heading out gets the new node tagged too.
+    if (!observer && window.MutationObserver) {
+      observer = new MutationObserver(function () {
+        if (pending) clearTimeout(pending);
+        pending = setTimeout(function () {
+          pending = null;
+          init();
+        }, 100);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
   }
 
   if (document.readyState === 'loading') {
