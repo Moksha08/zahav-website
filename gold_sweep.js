@@ -73,6 +73,18 @@
     }
   }
 
+  /* A page in the back/forward cache keeps its JS heap alive but is frozen:
+     a live observer plus a queued debounce timer is pure waste while the tab
+     sits in history. Tear both down on pagehide; pageshow (including a
+     bfcache restore) rebuilds them. init() is idempotent, so this is safe. */
+  function teardown() {
+    if (pending) { clearTimeout(pending); pending = null; }
+    if (observer) { observer.disconnect(); observer = null; }
+  }
+
+  window.addEventListener('pagehide', teardown);
+  window.addEventListener('pageshow', init);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
