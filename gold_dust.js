@@ -140,7 +140,18 @@
     }, 1600);
   }
 
-  /* ---------------------------------------------------------------- input */
+  /* --------------------------------------------------------------- input */
+  // A hidden tab still fires rAF in some WebViews, burning battery for dust
+  // nobody can see. Suspend the loop and drop the canvas while hidden.
+  function onVisibility() {
+    if (document.hidden) {
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+      running = false;
+      particles.length = 0;
+      if (ctx) ctx.clearRect(0, 0, w, h);
+    }
+  }
+
   function trail(x, y) {
     var now = Date.now();
     if (now - lastSpawn < SPAWN_GAP) return;
@@ -187,6 +198,7 @@
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", sizeCanvas, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
 
     if (mq) {
       var onChange = function (e) {
