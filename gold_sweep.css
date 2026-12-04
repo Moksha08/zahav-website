@@ -13,7 +13,8 @@
 
   .z-gold-sweep {
     position: relative;
-    display: inline;
+    display: inline-block;
+    overflow: hidden;
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -25,6 +26,11 @@
     inset: 0;
     pointer-events: none;
     white-space: inherit;
+    /* keep the overlay inside its own line box so it can never paint on the
+       line below */
+    block-size: 1lh;
+    line-height: inherit;
+    overflow: hidden;
     background-image: linear-gradient(
       100deg,
       rgba(246, 227, 168, 0) 0%,
