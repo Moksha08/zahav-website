@@ -26,7 +26,7 @@
     if (logo) nodes.push({ el: logo, kind: 'block' });
 
     // 2. Hero heading + section titles
-    var hs = document.querySelectorAll('h1, h2');
+    var hs = document.querySelectorAll('h1#hero-title');
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i];
       if (!h.textContent || !h.textContent.trim()) continue;
