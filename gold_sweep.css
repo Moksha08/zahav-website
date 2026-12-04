@@ -22,7 +22,7 @@
   }
 
   /* Logo / wordmark */
-  .z-gold-sweep--block {
+  .z-gold-sweep-- {
     display: inline-block;
   }
 
@@ -42,7 +42,7 @@
     pointer-events: none;
 
     display: block;
-    block-size: 1lh;
+    block-size: auto;
     overflow: hidden;
 
     font: inherit;
