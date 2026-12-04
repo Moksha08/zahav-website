@@ -1,73 +1,93 @@
+
 /* ==========================================================================
-   Zahav — premium golden light sweep (metallic reflection on gold text)
-   Added as a separate, self-contained layer. Nothing here changes layout,
-   typography, font sizes or the existing gold gradients.
-   - .z-gold-sweep wrapper is display:inline (or inline-block for the logo),
-     so line boxes, wrapping and spacing stay identical.
-   - Two stacked layers: the original element keeps its own colours, and an
-     ::after copy (attr(data-sweep-text)) carries the moving highlight.
-   - Only ::after is masked, so the readable base layer is never dimmed.
+   Zahav — controlled golden light sweep
+   Preserves heading layout and clips the moving highlight to text glyphs.
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
 
   .z-gold-sweep {
     position: relative;
-    display: inline-block;
-    overflow: hidden;
-    -webkit-background-clip: text;
-    background-clip: text;
+    isolation: isolate;
   }
 
-  /* the travelling band: champagne -> warm metallic gold -> champagne */
-  .z-gold-sweep::after {
-    content: attr(data-sweep-text);
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    white-space: inherit;
-    /* keep the overlay inside its own line box so it can never paint on the
-       line below */
-    block-size: 1lh;
-    line-height: inherit;
-    overflow: hidden;
-    background-image: linear-gradient(
-      100deg,
-      rgba(246, 227, 168, 0) 0%,
-      rgba(246, 227, 168, 0) 34%,
-      rgba(250, 236, 190, 0.55) 43%,
-      rgba(212, 169, 79, 0.92) 48%,
-      rgba(255, 246, 214, 0.98) 51%,
-      rgba(168, 122, 42, 0.90) 54%,
-      rgba(240, 214, 150, 0.45) 60%,
-      rgba(240, 214, 150, 0) 70%,
-      rgba(240, 214, 150, 0) 100%
-    );
-    background-size: 260% 100%;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    opacity: 0;
-    animation: zGoldSweep 6s cubic-bezier(0.45, 0, 0.55, 1) 1s infinite;
-  }
-
-  /* Logo / wordmark: inline-block so the sweep box hugs the text */
+  /* Keep logo sizing intact */
   .z-gold-sweep--block {
     display: inline-block;
   }
 
-  /* Headings (h1-h3): inline so the highlight follows the text, not the column */
+  /* Keep headings as normal block elements */
   .z-gold-sweep--inline {
-    display: inline;
+    display: block;
+  }
+
+  .z-gold-sweep::after {
+    content: attr(data-sweep-text);
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    white-space: normal;
+
+    color: transparent;
+    background-image: linear-gradient(
+      100deg,
+      transparent 0%,
+      transparent 38%,
+      rgba(250, 236, 190, 0.55) 44%,
+      rgba(212, 169, 79, 0.92) 49%,
+      rgba(255, 246, 214, 0.98) 52%,
+      rgba(168, 122, 42, 0.90) 55%,
+      rgba(240, 214, 150, 0.45) 61%,
+      transparent 70%,
+      transparent 100%
+    );
+
+    background-size: 260% 100%;
+    background-repeat: no-repeat;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    opacity: 0;
+    animation: zGoldSweep 6s cubic-bezier(0.45, 0, 0.55, 1) 1s infinite;
   }
 }
 
 @keyframes zGoldSweep {
-  0%   { background-position: 175% 50%; opacity: 0; }
-  6%   { opacity: 0.9; }                 /* gentle fade in, no flash */
-  46%  { opacity: 0.9; }
-  54%  { background-position: -60% 50%; opacity: 0.75; }
-  62%  { opacity: 0; }                   /* fade out before the loop */
-  100% { background-position: -60% 50%; opacity: 0; }
+  0% {
+    background-position: 175% 50%;
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 0.9;
+  }
+
+  46% {
+    opacity: 0.9;
+  }
+
+  54% {
+    background-position: -60% 50%;
+    opacity: 0.75;
+  }
+
+  62% {
+    opacity: 0;
+  }
+
+  100% {
+    background-position: -60% 50%;
+    opacity: 0;
+  }
 }
