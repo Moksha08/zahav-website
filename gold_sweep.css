@@ -73,4 +73,9 @@
   54%  { background-position: -60% 50%; opacity: 0.75; }
   62%  { opacity: 0; }                   /* fade out before the loop */
   100% { background-position: -60% 50%; opacity: 0; }
+} 
+@media (prefers-reduced-motion: no-preference) {
+  #hero-title .z-gold-sweep--inline {
+    display: inline-block;
+  }
 }
