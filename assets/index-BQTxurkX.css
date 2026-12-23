@@ -12,3 +12,5 @@
 @media (min-width: 1280px){
   #hero-title{font-size:5.75rem}
 }
+
+@media (min-width: 768px){.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
