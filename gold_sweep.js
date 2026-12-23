@@ -3,8 +3,9 @@
    - Tags the logo wordmark and the top-level headings only (h1 + h2).
      h3 card titles are deliberately skipped: 30 simultaneously animated
      text-clipped layers cost frames, 8 do not.
-   - The original element is left intact: we only add a class and a
-     data-sweep-text copy of its own text, which gold_sweep.css paints.
+   - The original element is left intact: we only add a class; gold_sweep.css
+     paints the moving highlight on an empty ::after overlay (screen blend),
+     so the text stays fully visible at every frame.
    - Honours prefers-reduced-motion (the CSS skips the animation entirely).
    - Never touches gold_dust.js, the nav shim or the form handler.
    - Waits for the markup: when the page is a React shell the headings do not
@@ -43,7 +44,6 @@
     for (var j = 0; j < nodes.length; j++) {
       var el = nodes[j].el;
       if (el.classList.contains('z-gold-sweep')) continue;   // never twice
-      el.setAttribute('data-sweep-text', el.textContent.trim());
       el.classList.add('z-gold-sweep', 'z-gold-sweep--' + nodes[j].kind);
       added++;
     }

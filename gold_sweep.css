@@ -3,14 +3,14 @@
    Self-contained layer. Nothing here changes layout, typography, font sizes
    or the existing gold gradients.
 
+   - The original text stays fully visible at all times (no color: transparent
+     on the element itself). Child spans such as "crafted" keep their own
+     gradient + italic styling at every animation frame.
+   - The moving highlight is painted on a ::after overlay using mix-blend-mode,
+     so it acts as a temporary metallic sheen over the text, not a replacement
+     for the text fill. No flattened duplicate text via attr(data-sweep-text).
    - .z-gold-sweep keeps display:inline so line boxes, wrapping and spacing
      stay identical to the original heading.
-   - The original element keeps its own colours; ::after is a copy of the
-     same text (attr(data-sweep-text)) carrying the moving highlight.
-   - Glyph clipping (-webkit-background-clip:text + background-clip:text)
-     is applied to BOTH layers, so the band only ever paints on letterforms.
-   - ::after spans the whole element box (inset:0, block-size:auto), so the
-     sweep travels across every line of a wrapped heading.
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -18,29 +18,22 @@
   .z-gold-sweep {
     position: relative;
     display: inline;
-    -webkit-background-clip: text;
-    background-clip: text;
+    /* Original text color is preserved — text is always fully visible. */
   }
 
-  /* the travelling band: champagne -> warm metallic gold -> champagne */
+  /* The travelling metallic highlight band, overlaid on top of the text. */
   .z-gold-sweep::after {
-    content: attr(data-sweep-text);
+    content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    white-space: inherit;
-    font: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-    word-spacing: inherit;
-    text-align: inherit;
     background-image: linear-gradient(
       100deg,
       rgba(246, 227, 168, 0) 0%,
       rgba(246, 227, 168, 0) 34%,
       rgba(250, 236, 190, 0.55) 43%,
-      rgba(212, 169, 79, 0.92) 48%,
-      rgba(255, 246, 214, 0.98) 51%,
+      rgba(212, 169, 79, 1) 48%,
+      rgba(255, 246, 214, 1) 51%,
       rgba(168, 122, 42, 0.90) 54%,
       rgba(240, 214, 150, 0.45) 60%,
       rgba(240, 214, 150, 0) 70%,
@@ -48,10 +41,12 @@
     );
     background-size: 260% 100%;
     background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    opacity: 0;
+    background-position: 175% 50%;
+    /* Blend the highlight with the text beneath: screen mode brightens the
+       underlying text consistently regardless of its base color, so the sweep
+       is equally visible on light headings, dark headings, and the logo. */
+    mix-blend-mode: screen;
+    opacity: 0.85;
     animation: zGoldSweep 6s cubic-bezier(0.45, 0, 0.55, 1) 1s infinite;
   }
 
@@ -73,7 +68,7 @@
   54%  { background-position: -60% 50%; opacity: 0.75; }
   62%  { opacity: 0; }                   /* fade out before the loop */
   100% { background-position: -60% 50%; opacity: 0; }
-} 
+}
 @media (prefers-reduced-motion: no-preference) {
   #hero-title .z-gold-sweep--inline {
     display: inline-block;
