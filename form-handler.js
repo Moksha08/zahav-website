@@ -110,7 +110,7 @@
       return note;
     }
 
-    var WHATSAPP = "https://wa.me/919818217233?text=Hello%20Zahav%2C%20I'd%20like%20to%20discuss%20a%20project.";
+    var WHATSAPP = "https://wa.me/919818217233?text=Hi%20Zahav%20Team%2C%20I%27m%20interested%20in%20your%20services.%20I%27d%20like%20to%20discuss%20my%20project%20requirements.%20Could%20you%20please%20share%20more%20details%3F";
 
     function showError(message) {
       var note = noteEl();
