@@ -73,4 +73,10 @@
   #hero-title .z-gold-sweep--inline {
     display: inline-block;
   }
+  /* Multi-line swept headings: inline-block makes the ::after overlay cover
+     every line of the heading, not just the first inline fragment. */
+  h1.z-gold-sweep--inline,
+  h2.z-gold-sweep--inline {
+    display: inline-block;
+  }
 }

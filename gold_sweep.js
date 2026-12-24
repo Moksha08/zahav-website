@@ -30,7 +30,6 @@
     var hs = document.querySelectorAll('h1, h2');
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i];
-       if (h.id === 'hero-title') continue;
       if (!h.textContent || !h.textContent.trim()) continue;
       nodes.push({ el: h, kind: 'inline' });
     }
